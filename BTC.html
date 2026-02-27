@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global, Crypto & Saham Advanced Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+       
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background 0.3s, color 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+
+        /* Mode Terang (Default) */
+        body.light-mode {
+            background: #f8fafc;
+            color: #1e293b;
+        }
+        .light-mode .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .light-mode .input-box {
+            background: #ffffff;
+            color: #1e293b;
+            border-color: #cbd5e1;
+        }
+        .light-mode .text-muted { color: #64748b; }
+
+
+        /* Mode Gelap */
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: #f8fafc;
+        }
+        .dark-mode .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px rgba(255, 255, 255, 0.1) solid;
+        }
+        .dark-mode .input-box {
+            background: rgba(0, 0, 0, 0.4);
+            color: #ffffff;
+            border-color: #334155;
+        }
+        .dark-mode .text-muted { color: #94a3b8; }
+
+
+        .input-glow:focus {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            border-color: #3b82f6;
+        }
+       
+        /* Responsive Heights for Charts */
+        .chart-container { height: 350px; width: 100%; }
+        @media (min-width: 768px) {
+            .chart-container { height: 500px; }
+        }
+
+
+        .flag-icon { width: 40px; height: 30px; object-fit: cover; border-radius: 4px; }
+        .terbilang { font-size: 0.75rem; font-style: italic; margin-top: 4px; display: block; }
+       
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+    </style>
+</head>
+<body class="light-mode p-3 md:p-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header & Theme Toggle -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+            <div class="text-center md:text-left">
+                <h1 class="text-3xl md:text-4xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-emerald-500 dark:from-blue-400 dark:to-emerald-400">
+                    Currency & Stock Hub Pro
+                </h1>
+                <p class="text-muted text-sm md:text-base">Mata Uang, Crypto, dan Saham BBCA Real-time</p>
+            </div>
+            <!-- Tombol Mode: Ukuran menyesuaikan layar -->
+            <button id="themeToggle" class="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-2xl md:rounded-full font-bold transition-all bg-blue-600 text-white hover:bg-blue-700 shadow-lg active:scale-95">
+                <span id="themeIcon">🌙</span> <span id="themeText">Mode Gelap</span>
+            </button>
+        </header>
+
+
+        <!-- VOICE SETTINGS (PROPORTIONAL ON ALL SCREENS) -->
+        <section class="glass-card p-4 md:p-6 rounded-3xl mb-8 border-2 border-blue-500/20">
+            <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
+                <div class="flex-1">
+                    <label class="block text-[10px] md:text-xs font-bold uppercase text-muted mb-2">Pilih Suara Narator (HP/PC)</label>
+                    <select id="voiceSelect" class="input-box w-full rounded-xl px-4 py-3 md:py-4 text-sm outline-none cursor-pointer focus:ring-2 ring-blue-500/20">
+                        <option value="">Memuat suara sistem...</option>
+                    </select>
+                </div>
+                <!-- Tombol Suara: Full width di HP, Auto di PC -->
+                <button id="speakBtn" class="w-full lg:w-auto bg-gradient-to-r from-blue-600 to-blue-800 text-white px-8 py-3 md:py-4 rounded-xl font-bold hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-3 shadow-lg active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                    Dengarkan Semua Hasil
+                </button>
+            </div>
+        </section>
+
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 mb-8">
+            <!-- SECTION 1: MATA UANG DUNIA -->
+            <section class="glass-card p-5 md:p-6 rounded-3xl">
+                <div class="flex items-center gap-3 mb-6 border-b pb-4 border-gray-200 dark:border-white/10">
+                    <div class="p-2 bg-blue-500/20 rounded-lg text-blue-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    </div>
+                    <h2 class="text-lg md:text-xl font-bold">Mata Uang Dunia</h2>
+                </div>
+
+
+                <div class="mb-6">
+                    <label class="block text-[10px] md:text-xs font-semibold uppercase tracking-wider mb-2 text-muted">Input Rupiah (IDR)</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold italic">Rp</span>
+                        <input type="number" id="fiatInput" placeholder="0" class="input-box w-full rounded-xl pl-12 pr-4 py-3 md:py-4 text-xl md:text-2xl font-bold outline-none transition-all input-glow">
+                    </div>
+                    <span id="fiatTerbilang" class="terbilang text-blue-600 dark:text-blue-400">nol rupiah</span>
+                </div>
+
+
+                <div id="fiatResults" class="space-y-3 md:y-4"></div>
+            </section>
+
+
+            <!-- SECTION 2: BITCOIN -->
+            <section class="glass-card p-5 md:p-6 rounded-3xl">
+                <div class="flex items-center gap-3 mb-6 border-b pb-4 border-gray-200 dark:border-white/10">
+                    <div class="p-2 bg-orange-500/20 rounded-lg text-orange-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.75 2v20M5 18h14M5 6h14M17 12H7"/></svg>
+                    </div>
+                    <h2 class="text-lg md:text-xl font-bold">Bitcoin (BTC)</h2>
+                </div>
+
+
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-[10px] md:text-xs font-semibold uppercase tracking-wider mb-2 text-muted">IDR ke Bitcoin</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">Rp</span>
+                            <input type="number" id="btcInput" placeholder="0" class="input-box w-full rounded-xl pl-12 pr-4 py-3 md:py-4 text-xl md:text-2xl font-bold outline-none transition-all input-glow">
+                        </div>
+                    </div>
+
+
+                    <div class="p-4 bg-emerald-500/10 rounded-xl border border-emerald-500/20">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2 text-muted text-xs md:text-sm font-bold">
+                                <img src="https://cryptologos.cc/logos/bitcoin-btc-logo.svg?v=035" class="w-5 h-5" alt="BTC"> Hasil:
+                            </div>
+                            <div class="text-xl md:text-2xl font-mono font-bold text-emerald-600 dark:text-emerald-400" id="btcCalc">0.00000000 BTC</div>
+                        </div>
+                        <span id="btcTerbilang" class="terbilang text-emerald-600 dark:text-emerald-400 text-left sm:text-right">nol bitcoin</span>
+                    </div>
+
+
+                    <div class="pt-4 border-t border-gray-200 dark:border-white/10">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <span class="text-[10px] md:text-xs font-bold uppercase text-muted">Harga 1 BTC Saat Ini:</span>
+                            <span class="text-base md:text-lg font-bold" id="currentBtcPrice">Memuat...</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+
+        <!-- CHARTS SECTION -->
+        <div class="grid grid-cols-1 gap-6 md:gap-8 mb-10">
+            <!-- 1. USDT CHART -->
+            <section class="glass-card p-4 md:p-6 rounded-3xl">
+                <h2 class="text-lg md:text-xl font-bold mb-4 flex items-center gap-2">
+                    <img src="https://cryptologos.cc/logos/tether-usdt-logo.svg?v=035" class="w-6 h-6" alt="USDT">
+                    Grafik Live USDT / USD
+                </h2>
+                <div id="usdt-chart-container" class="chart-container rounded-xl overflow-hidden border border-gray-200 dark:border-white/10"></div>
+            </section>
+
+
+            <!-- 2. BITCOIN CHART -->
+            <section class="glass-card p-4 md:p-6 rounded-3xl">
+                <h2 class="text-lg md:text-xl font-bold mb-4 flex items-center gap-2 text-orange-500">
+                    <img src="https://cryptologos.cc/logos/bitcoin-btc-logo.svg?v=035" class="w-6 h-6" alt="BTC">
+                    Grafik Live Bitcoin / USDT
+                </h2>
+                <div id="btc-chart-container" class="chart-container rounded-xl overflow-hidden border border-gray-200 dark:border-white/10"></div>
+            </section>
+
+
+            <!-- 3. SAHAM BBCA CHART -->
+            <section class="glass-card p-4 md:p-6 rounded-3xl">
+                <h2 class="text-lg md:text-xl font-bold mb-4 flex items-center gap-2 text-blue-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    Grafik Saham BBCA (IDX)
+                </h2>
+                <div id="bbca-chart-container" class="chart-container rounded-xl overflow-hidden border border-gray-200 dark:border-white/10"></div>
+            </section>
+        </div>
+
+
+        <!-- FOOTER -->
+        <footer class="mt-10 flex flex-col md:flex-row justify-between items-center text-muted text-[10px] md:text-xs gap-4 pb-10 border-t border-gray-200 dark:border-white/10 pt-6">
+            <div class="flex items-center gap-2">
+                <span id="statusIndicator" class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                API Status: <span id="apiStatus" class="font-bold uppercase tracking-widest">Online</span>
+            </div>
+            <div id="lastUpdated" class="bg-gray-200 dark:bg-white/5 px-4 py-1.5 rounded-full font-mono">--</div>
+            <div class="font-bold opacity-50 uppercase tracking-tighter italic">Advanced FinTech Dashboard v2.0</div>
+        </footer>
+    </div>
+
+
+    <script>
+        let rates = {};
+        let btcPriceInIdr = 0;
+        const synthesis = window.speechSynthesis;
+        let voices = [];
+
+
+        const targetCurrencies = [
+            { code: 'USD', name: 'Dolar AS', flagImg: 'https://flagcdn.com/w80/us.png', unit: 'dolar' },
+            { code: 'CNY', name: 'Yuan Cina', flagImg: 'https://flagcdn.com/w80/cn.png', unit: 'yuan' },
+            { code: 'JPY', name: 'Yen Jepang', flagImg: 'https://flagcdn.com/w80/jp.png', unit: 'yen' },
+            { code: 'RUB', name: 'Rouble Rusia', flagImg: 'https://flagcdn.com/w80/ru.png', unit: 'rubel' }
+        ];
+
+
+        function terbilang(n) {
+            const num = Math.abs(n);
+            const words = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas"];
+            let res = "";
+            if (num < 12) res = words[Math.floor(num)];
+            else if (num < 20) res = terbilang(num - 10) + " belas";
+            else if (num < 100) res = terbilang(num / 10) + " puluh " + terbilang(num % 10);
+            else if (num < 200) res = "seratus " + terbilang(num - 100);
+            else if (num < 1000) res = terbilang(num / 100) + " ratus " + terbilang(num % 100);
+            else if (num < 2000) res = "seribu " + terbilang(num - 1000);
+            else if (num < 1000000) res = terbilang(num / 1000) + " ribu " + terbilang(num % 1000);
+            else if (num < 1000000000) res = terbilang(num / 1000000) + " juta " + terbilang(num % 1000000);
+            else if (num < 1000000000000) res = terbilang(num / 1000000000) + " milyar " + terbilang(num % 1000000000);
+            else res = "angka terlalu besar";
+            return res.trim().replace(/\s+/g, ' ');
+        }
+
+
+        const body = document.body;
+        const themeBtn = document.getElementById('themeToggle');
+        themeBtn.addEventListener('click', () => {
+            if (body.classList.contains('light-mode')) {
+                body.classList.replace('light-mode', 'dark-mode');
+                document.getElementById('themeIcon').innerText = '☀️';
+                document.getElementById('themeText').innerText = 'Mode Terang';
+            } else {
+                body.classList.replace('dark-mode', 'light-mode');
+                document.getElementById('themeIcon').innerText = '🌙';
+                document.getElementById('themeText').innerText = 'Mode Gelap';
+            }
+            initAllCharts();
+        });
+
+
+        function initAllCharts() {
+            const isDark = body.classList.contains('dark-mode');
+            const theme = isDark ? "dark" : "light";
+           
+            document.getElementById('usdt-chart-container').innerHTML = '';
+            document.getElementById('btc-chart-container').innerHTML = '';
+            document.getElementById('bbca-chart-container').innerHTML = '';
+
+
+            const commonSettings = {
+                "autosize": true,
+                "interval": "60",
+                "timezone": "Etc/UTC",
+                "theme": theme,
+                "style": "1",
+                "locale": "id",
+                "enable_publishing": false,
+                "withdateranges": true,
+                "hide_side_toolbar": false,
+            };
+
+
+            new TradingView.widget({ ...commonSettings, "symbol": "BINANCE:USDTUSD", "container_id": "usdt-chart-container" });
+            new TradingView.widget({ ...commonSettings, "symbol": "BINANCE:BTCUSDT", "container_id": "btc-chart-container" });
+            new TradingView.widget({ ...commonSettings, "symbol": "IDX:BBCA", "container_id": "bbca-chart-container" });
+        }
+
+
+        async function fetchWithRetry(url, options = {}, retries = 3) {
+            try {
+                const res = await fetch(url, options);
+                return await res.json();
+            } catch (err) {
+                if (retries > 0) return fetchWithRetry(url, options, retries - 1);
+                throw err;
+            }
+        }
+
+
+        async function updateData() {
+            try {
+                const fiatData = await fetchWithRetry('https://open.er-api.com/v6/latest/IDR');
+                rates = fiatData.rates;
+                const btcData = await fetchWithRetry('https://min-api.cryptocompare.com/data/price?fsym=BTC&tsyms=USD');
+                btcPriceInIdr = btcData.USD * (1 / rates['USD']);
+
+
+                document.getElementById('currentBtcPrice').innerText = 'Rp ' + Math.round(btcPriceInIdr).toLocaleString('id-ID');
+                document.getElementById('lastUpdated').innerText = 'Update: ' + new Date().toLocaleTimeString();
+               
+                updateFiatResults();
+                updateBtcCalc();
+            } catch (err) {
+                console.error(err);
+                document.getElementById('apiStatus').innerText = 'Error Koneksi';
+            }
+        }
+
+
+        function updateFiatResults() {
+            const inputVal = parseFloat(document.getElementById('fiatInput').value) || 0;
+            const container = document.getElementById('fiatResults');
+            document.getElementById('fiatTerbilang').innerText = terbilang(inputVal) + " rupiah";
+
+
+            if (!rates['USD']) return;
+            container.innerHTML = '';
+
+
+            targetCurrencies.forEach(curr => {
+                const result = inputVal * (rates[curr.code] || 0);
+                const div = document.createElement('div');
+                div.className = 'flex flex-col p-4 bg-gray-100 dark:bg-white/5 rounded-2xl border border-gray-200 dark:border-white/5 transition-all hover:scale-[1.01]';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <img src="${curr.flagImg}" class="flag-icon shadow-sm">
+                            <div>
+                                <div class="font-bold text-sm">${curr.code}</div>
+                                <div class="text-[10px] text-muted uppercase font-semibold">${curr.name}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-base md:text-lg font-mono font-bold text-blue-600 dark:text-blue-400">${result.toLocaleString('id-ID', {minimumFractionDigits: 2})}</div>
+                        </div>
+                    </div>
+                    <div class="text-[9px] md:text-[10px] text-muted italic mt-2 border-t pt-2 border-gray-200 dark:border-white/10">
+                        Terbilang: ${terbilang(result)} ${curr.unit}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+
+        function updateBtcCalc() {
+            const inputVal = parseFloat(document.getElementById('btcInput').value) || 0;
+            const btcResult = btcPriceInIdr > 0 ? (inputVal / btcPriceInIdr) : 0;
+            document.getElementById('btcCalc').innerText = btcResult.toFixed(8) + ' BTC';
+            document.getElementById('btcTerbilang').innerText = "Terbilang: " + terbilang(inputVal) + " rupiah";
+        }
+
+
+        function loadVoices() {
+            voices = synthesis.getVoices();
+            const select = document.getElementById('voiceSelect');
+            select.innerHTML = voices.map((v, i) => `<option value="${i}">${v.name} (${v.lang})</option>`).join('');
+            const idVoice = voices.findIndex(v => v.lang.includes('id-ID'));
+            if(idVoice !== -1) select.value = idVoice;
+        }
+
+
+        function speakAll() {
+            if (synthesis.speaking) synthesis.cancel();
+            const fiatAmt = document.getElementById('fiatInput').value || 0;
+            const btcAmt = document.getElementById('btcInput').value || 0;
+            let msg = "";
+            if (fiatAmt > 0) {
+                msg += `Nominal ${fiatAmt} rupiah jika dikonversi ke mata uang dunia adalah sebagai berikut: `;
+                targetCurrencies.forEach(curr => {
+                    const val = (fiatAmt * (rates[curr.code] || 0)).toFixed(2);
+                    msg += `${val} ${curr.name}. `;
+                });
+            }
+            if (btcAmt > 0) {
+                const btcVal = (btcAmt / btcPriceInIdr).toFixed(8);
+                msg += `Sedangkan untuk kripto, ${btcAmt} rupiah setara dengan ${btcVal} Bitcoin. `;
+            }
+            if (!msg) msg = "Silakan masukkan angka pada kolom input rupiah terlebih dahulu.";
+            const utter = new SpeechSynthesisUtterance(msg);
+            const selectedVoiceIndex = document.getElementById('voiceSelect').value;
+            if (voices[selectedVoiceIndex]) utter.voice = voices[selectedVoiceIndex];
+            synthesis.speak(utter);
+        }
+
+
+        document.getElementById('fiatInput').addEventListener('input', updateFiatResults);
+        document.getElementById('btcInput').addEventListener('input', updateBtcCalc);
+        document.getElementById('speakBtn').addEventListener('click', speakAll);
+
+
+        window.addEventListener('load', () => {
+            updateData();
+            initAllCharts();
+            setInterval(updateData, 60000);
+            setTimeout(loadVoices, 500);
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+        });
+
+
+        // Relayout charts on resize
+        window.addEventListener('resize', () => {
+            // Debounced chart refresh could be added here if needed
+        });
+    </script>
+</body>
+</html>
+
